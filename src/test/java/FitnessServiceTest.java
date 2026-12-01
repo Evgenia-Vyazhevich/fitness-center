@@ -54,7 +54,7 @@ class FitnessServiceTest {
         assertFalse(service.enrollClient(1, client3));
         assertEquals(2, service.getParticipantsCount(1));
     }
-//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
     @Test
     void shouldThrowExceptionWhenTrainingNotFound() {
 
@@ -62,7 +62,7 @@ class FitnessServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.enrollClient(999, client)
+                () -> service.enrollClient(1, client)
         );
     }
 

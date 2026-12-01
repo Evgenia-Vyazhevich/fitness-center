@@ -62,7 +62,7 @@ class FitnessServiceTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.enrollClient(1, client)
+                () -> service.enrollClient(999, client)
         );
     }
 

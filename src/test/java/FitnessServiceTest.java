@@ -54,7 +54,7 @@ class FitnessServiceTest {
         assertFalse(service.enrollClient(1, client3));
         assertEquals(2, service.getParticipantsCount(1));
     }
-
+//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     @Test
     void shouldThrowExceptionWhenTrainingNotFound() {
 

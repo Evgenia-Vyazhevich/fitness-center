@@ -1,0 +1,171 @@
+{
+  "uid": "fitness-center",
+  "title": "Фитнес-центр",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Все операции",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fitness-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fitness-prometheus"
+          },
+          "expr": "application_operations_total",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Успешные операции",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fitness-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fitness-prometheus"
+          },
+          "expr": "application_operations_success_total",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Ошибки и отказы",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fitness-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fitness-prometheus"
+          },
+          "expr": "application_operations_error_total",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Запись на тренировку по результатам",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fitness-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fitness-prometheus"
+          },
+          "expr": "fitness_training_enrollments_total{outcome=~\"enrolled|full|duplicate|failed\"}",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Все операции по времени",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fitness-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fitness-prometheus"
+          },
+          "expr": "application_operations_total",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Все операции"
+        }
+      ]
+    }
+  ]
+}

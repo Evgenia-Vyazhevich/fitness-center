@@ -1,3 +1,5 @@
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 import model.Client;
 import model.Trainer;
 import model.Training;
@@ -21,6 +23,29 @@ class FitnessServiceTest {
         repository.save(training);
 
         service = new FitnessService(repository);
+    }
+
+    @Test
+    void shouldExportEnrollmentOutcomes() {
+        TrainingRepository repository = new InMemoryTrainingRepository();
+        repository.save(new Training(1, "Йога", new Trainer(1, "Тренер"), 2));
+        PrometheusMeterRegistry registry =
+                new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+        try {
+            FitnessService monitored = new FitnessService(repository, registry);
+            assertTrue(registry.scrape().contains("application_operations_total 0.0"));
+            assertTrue(monitored.enrollClient(1, new Client(1, "Первый")));
+            assertTrue(monitored.enrollClient(1, new Client(2, "Второй")));
+            assertFalse(monitored.enrollClient(1, new Client(3, "Третий")));
+
+            String scrape = registry.scrape("text/plain");
+            assertTrue(scrape.contains("application_operations_total 3.0"));
+            assertTrue(scrape.contains("application_operations_success_total 2.0"));
+            assertTrue(scrape.contains("application_operations_error_total 1.0"));
+            assertTrue(scrape.contains("fitness_training_enrollments_total{outcome=\"full\"} 1.0"));
+        } finally {
+            registry.close();
+        }
     }
 
     @Test

@@ -1,3 +1,8 @@
+import java.io.IOException;
+import java.util.Arrays;
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import config.AppConfig;
@@ -10,7 +15,7 @@ import service.FitnessService;
 
 public class Main {
     private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         int maxParticipants = AppConfig.getMaxParticipants();
 
         LOGGER.info("{}", "Профиль приложения: " + AppConfig.getProfileName());
@@ -26,6 +31,15 @@ public class Main {
 
         TrainingRepository repository = new InMemoryTrainingRepository();
         repository.save(training);
+
+        if (Arrays.asList(args).contains("--monitor")) {
+            PrometheusMeterRegistry registry =
+                    new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+            MonitoringServer.start(new FitnessService(repository, registry), registry);
+            LOGGER.info("Metrics endpoint started on port {}",
+                    Integer.getInteger("fitness.port", 8081));
+            return;
+        }
 
         FitnessService service = new FitnessService(repository);
 

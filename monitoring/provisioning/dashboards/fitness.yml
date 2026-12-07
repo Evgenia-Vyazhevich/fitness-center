@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Fitness Center
+    type: file
+    options:
+      path: ${FITNESS_DASHBOARDS_PATH}

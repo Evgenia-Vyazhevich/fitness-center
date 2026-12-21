@@ -55,6 +55,10 @@ public class Training {
         return true;
     }
 
+    public boolean removeParticipant(int clientId) {
+        return participants.removeIf(client -> client.getId() == clientId);
+    }
+
     public int getParticipantsCount() {
         return participants.size();
     }

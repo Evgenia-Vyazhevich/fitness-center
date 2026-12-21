@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    parameters {
+        choice(name: 'FITNESS_ENV', choices: ['dev', 'test'], description: 'Application environment')
+    }
+
     tools {
         maven 'Maven-3.10.0'
     }
@@ -43,6 +47,18 @@ pipeline {
         stage('Package') {
             steps {
                 bat 'mvn package -DskipTests'
+            }
+        }
+        stage('Check configuration') {
+            steps {
+                bat 'java -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --check-config'
+            }
+        }
+        stage('Run fitness center') {
+            steps {
+                withCredentials([string(credentialsId: 'fitness-admin-demo', variable: 'FITNESS_ADMIN_TOKEN')]) {
+                    bat '@java -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --admin-demo'
+                }
             }
         }
     }

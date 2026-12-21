@@ -13,22 +13,35 @@ public class FitnessService {
     private final TrainingRepository trainingRepository;
     private final EnrollmentMetrics metrics;
 
+    private final int maxBookings;
+
     public FitnessService(TrainingRepository trainingRepository) {
         this(trainingRepository, new SimpleMeterRegistry());
     }
 
     public FitnessService(TrainingRepository trainingRepository, MeterRegistry registry) {
+        this(trainingRepository, registry, Integer.MAX_VALUE);
+    }
+
+    public FitnessService(TrainingRepository trainingRepository, MeterRegistry registry,
+            int maxBookings) {
+        this.maxBookings = maxBookings;
         this.trainingRepository = trainingRepository;
         this.metrics = new EnrollmentMetrics(registry);
     }
 
-    public boolean enrollClient(int trainingId, Client client) {
+    public synchronized boolean enrollClient(int trainingId, Client client) {
         try {
             Training training = trainingRepository.findById(trainingId);
             if (training == null) {
                 throw new IllegalArgumentException("Тренировка не найдена");
             }
 
+            if (trainingRepository.activeBookings(client.getId()) >= maxBookings) {
+                metrics.rejected(false);
+                LOGGER.warn("Active booking limit reached for client {}", client.getId());
+                return false;
+            }
             boolean enrolled = training.addParticipant(client);
             boolean trainingFull = training.getParticipantsCount() >= training.getMaxParticipants();
             if (enrolled) {
@@ -50,6 +63,15 @@ public class FitnessService {
             LOGGER.error("Enrollment failed for training {}", trainingId, exception);
             throw exception;
         }
+    }
+
+    public synchronized boolean cancelAsAdmin(int trainingId, int clientId, String token) {
+        String expected = System.getenv("FITNESS_ADMIN_TOKEN");
+        if (expected == null || expected.isBlank() || !expected.equals(token)) {
+            throw new SecurityException("Administrative credential required");
+        }
+        Training training = trainingRepository.findById(trainingId);
+        return training != null && training.removeParticipant(clientId);
     }
 
     public int getParticipantsCount(int trainingId) {

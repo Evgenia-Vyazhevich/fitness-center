@@ -51,13 +51,13 @@ pipeline {
         }
         stage('Check configuration') {
             steps {
-                bat 'java -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --check-config'
+                bat '"%JAVA_HOME%\\bin\\java.exe" -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --check-config'
             }
         }
         stage('Run fitness center') {
             steps {
                 withCredentials([string(credentialsId: 'fitness-admin-demo', variable: 'FITNESS_ADMIN_TOKEN')]) {
-                    bat '@java -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --admin-demo'
+                    bat '@"%JAVA_HOME%\\bin\\java.exe" -Dfitness.config=config/%FITNESS_ENV%.properties -jar target/fitness-center-1.0-SNAPSHOT.jar --admin-demo'
                 }
             }
         }

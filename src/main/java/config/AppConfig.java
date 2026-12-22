@@ -36,7 +36,7 @@ public record AppConfig(String environment, int maxParticipants, int maxBookings
                 return number;
             }
         } catch (NumberFormatException ignored) {
-            // Report the setting name for both type and range errors.
+            
         }
         throw new IllegalArgumentException(key + " must be a positive integer");
     }
